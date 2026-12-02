@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { getAllSlugs } from "@/lib/page-data";
 import { SEO_CONFIG } from "@/lib/seo-config";
 
 export const dynamic = "force-static";
@@ -109,7 +110,8 @@ const publicRoutes = [
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return publicRoutes.map((route) => ({
+  const routes = new Set([...publicRoutes, ...getAllSlugs().map((slug) => "/" + slug)]);
+  return Array.from(routes).sort().map((route) => ({
     url: new URL(route, SEO_CONFIG.siteUrl).toString(),
   }));
 }
