@@ -4,9 +4,12 @@ import { useState } from "react"
 import { Shield, Droplets, Star, CheckCircle2, ChevronDown, ChevronUp, MapPin, Clock, MessageCircle, Phone } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { BUSINESS_INFO, WATERPROOFING_SERVICES, GALLERY_IMAGES } from "@/lib/waterproofing-data"
-import type { PageData } from "@/lib/page-data"
+import { getAllSlugs, type PageData } from "@/lib/page-data"
 import Link from "next/link"
 import { HeroForm } from "@/components/hero-form"
+
+const areaSlugs = new Set([...getAllSlugs(), "waterproofing-in-ambawadi"])
+const unlinkedBreadcrumbs = new Set(["/case-studies", "/guides", "/solutions"])
 
 // ===================================================
 // HERO WITH FORM
@@ -31,8 +34,8 @@ function PageHero({ data }: { data: PageData }) {
               {data.breadcrumb.map((item, i) => (
                 <span key={i} className="flex items-center gap-2">
                   {i > 0 && <span>/</span>}
-                  {i < data.breadcrumb.length - 1 ? (
-                    <Link href={item.href} className="hover:text-white transition-colors">{item.label}</Link>
+                  {i < data.breadcrumb.length - 1 && !unlinkedBreadcrumbs.has(item.href) ? (
+                    <Link href={item.href === "/areas" ? "/#areas" : item.href} className="hover:text-white transition-colors">{item.label}</Link>
                   ) : (
                     <span className="text-cyan-300">{item.label}</span>
                   )}
@@ -235,11 +238,18 @@ function NearbyLinksSection({ data }: { data: PageData }) {
         </h2>
         <div className="flex flex-wrap justify-center gap-2 max-w-4xl mx-auto">
           {data.nearbyAreas.map((area, i) => {
-            const slug = `waterproofing-in-${area.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "")}`
-            return (
-              <Link key={i} href={`/${slug}`} className="px-3 py-2 bg-blue-100 hover:bg-blue-200 text-blue-800 rounded-full text-xs sm:text-sm font-medium transition-colors">
-                <MapPin className="w-3 h-3 inline mr-1" />Waterproofing in {area}
+            const key = area.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "")
+            const slug = key.startsWith("waterproofing-in-") ? key : "waterproofing-in-" + key
+            const label = area.replace(/^waterproofing[-\s]+in[-\s]+/i, "").replaceAll("-", " ")
+            const badgeClass = "px-3 py-2 bg-blue-100 text-blue-800 rounded-full text-xs sm:text-sm font-medium"
+            const badge = <><MapPin className="w-3 h-3 inline mr-1" />Waterproofing in {label}</>
+
+            return areaSlugs.has(slug) ? (
+              <Link key={i} href={"/" + slug} className={badgeClass + " hover:bg-blue-200 transition-colors"}>
+                {badge}
               </Link>
+            ) : (
+              <span key={i} className={badgeClass}>{badge}</span>
             )
           })}
         </div>
