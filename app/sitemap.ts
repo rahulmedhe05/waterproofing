@@ -1,34 +1,115 @@
 import type { MetadataRoute } from "next";
-import { readdirSync } from "node:fs";
-import { join } from "node:path";
 import { SEO_CONFIG } from "@/lib/seo-config";
 
 export const dynamic = "force-static";
 
-const excludedRoutes = new Set(["api", "admin", "private", "leads", "node_modules"]);
-const pageFile = /^page\.(tsx?|jsx?|mdx)$/;
+const publicRoutes = [
+  "/",
+  "/adhesion-failure-waterproofing-bonds",
+  "/attic-roof-condensation-moisture-ventilation",
+  "/balcony-waterproofing-terrace-leaks-downstairs",
+  "/basement-flooding-sump-pump-installation",
+  "/basement-moisture-waterproofing",
+  "/bathroom-tile-grout-waterproofing-leaks",
+  "/bathroom-waterproofing-without-tile-damage",
+  "/bitumen-vs-polyurethane-waterproofing",
+  "/capillary-action-moisture-migration-prevention",
+  "/capillary-action-water-moisture-penetration",
+  "/case-study-commercial-basement-seepage-control",
+  "/case-study-factory-floor-seepage-high-traffic-waterproofing",
+  "/case-study-heritage-building-terrace-leaks-vadodara",
+  "/case-study-residential-terrace-waterproofing-alkapuri",
+  "/case-study-school-building-basement-waterproofing-ahmedabad",
+  "/case-study-vadodara-hospital-basement-waterproofing",
+  "/commercial-building-waterproofing",
+  "/concrete-efflorescence-waterproofing",
+  "/crystalline-waterproofing-vs-membrane-systems",
+  "/damp-walls-moisture-vapor-solution",
+  "/external-wall-seepage-treatment",
+  "/fix-damp-walls-moisture-treatment",
+  "/fix-leaky-roof",
+  "/foundation-crack-waterproofing-repair",
+  "/heritage-building-waterproofing-restoration",
+  "/how-waterproofing-works-science-explained",
+  "/hydrostatic-pressure-foundation-waterproofing-science",
+  "/institutional-building-waterproofing",
+  "/kitchen-water-damage-under-sink-waterproofing",
+  "/lifetime-cost-analysis-waterproofing-investment",
+  "/liquid-vs-sheet-waterproofing-application",
+  "/liquid-vs-sheet-waterproofing-which-is-better",
+  "/membrane-selection-bitumen-polyurethane-acrylic",
+  "/monsoon-waterproofing-preparation",
+  "/osmotic-pressure-waterproofing-failure",
+  "/roof-edge-parapet-leaks-waterproofing",
+  "/roof-waterproofing-vadodara",
+  "/spring-water-damage-soil-saturation-waterproofing",
+  "/stop-concrete-efflorescence-white-stains",
+  "/summer-heat-waterproofing-protection",
+  "/summer-heat-waterproofing-thermal-protection",
+  "/thermal-expansion-waterproofing-crack-prevention",
+  "/water-vapor-transmission-breathable-waterproofing",
+  "/waterproofing-cost-breakdown-materials-labor",
+  "/waterproofing-cost-vs-water-damage-repair",
+  "/waterproofing-faqs-common-questions",
+  "/waterproofing-financing-options-payment-plans",
+  "/waterproofing-for-commercial-buildings",
+  "/waterproofing-for-residential-homes",
+  "/waterproofing-heritage-buildings-restoration",
+  "/waterproofing-in-ajwa-road",
+  "/waterproofing-in-akota",
+  "/waterproofing-in-akshar-marg",
+  "/waterproofing-in-alkapuri",
+  "/waterproofing-in-ambawadi",
+  "/waterproofing-in-ankleshwar",
+  "/waterproofing-in-ankur-society",
+  "/waterproofing-in-awad",
+  "/waterproofing-in-azad-nagar",
+  "/waterproofing-in-badwah",
+  "/waterproofing-in-bahrot",
+  "/waterproofing-in-balipur",
+  "/waterproofing-in-bapod",
+  "/waterproofing-in-baroda-college",
+  "/waterproofing-in-bhavnagar",
+  "/waterproofing-in-bhayli",
+  "/waterproofing-in-bhayli-extension",
+  "/waterproofing-in-bhimavaram",
+  "/waterproofing-in-bhuj",
+  "/waterproofing-in-bijnor",
+  "/waterproofing-in-bilkha",
+  "/waterproofing-in-bishalpur",
+  "/waterproofing-in-bombay-bazaar",
+  "/waterproofing-in-bondi",
+  "/waterproofing-in-catering-colony",
+  "/waterproofing-in-chandlodiya",
+  "/waterproofing-in-chandwad",
+  "/waterproofing-in-chhani",
+  "/waterproofing-in-chota-udepur",
+  "/waterproofing-in-dabhoi",
+  "/waterproofing-in-dadia",
+  "/waterproofing-in-dadod",
+  "/waterproofing-in-dahegam",
+  "/waterproofing-in-dakshin-puram",
+  "/waterproofing-in-danda-naka",
+  "/waterproofing-in-dandi",
+  "/waterproofing-in-dang",
+  "/waterproofing-in-dantali",
+  "/waterproofing-in-dasupur",
+  "/waterproofing-in-dauradi",
+  "/waterproofing-in-devpuri",
+  "/waterproofing-in-dhabol",
+  "/waterproofing-in-dhalwada",
+  "/waterproofing-in-dharampuri",
+  "/waterproofing-in-dharoi",
+  "/waterproofing-in-fatehgunj",
+  "/waterproofing-in-sayajigunj",
+  "/waterproofing-inspection-what-to-look-for",
+  "/waterproofing-insurance-impact-premium-reduction",
+  "/window-seal-deterioration-water-leaks-caulking",
+  "/winter-moisture-cold-weather-waterproofing",
+];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const routes = new Set<string>();
-
-  function scan(directory: string, route: string) {
-    const entries = readdirSync(directory, { withFileTypes: true });
-    if (entries.some((entry) => entry.isFile() && pageFile.test(entry.name))) {
-      routes.add(route || "/");
-    }
-
-    for (const entry of entries) {
-      const name = entry.name;
-      if (!entry.isDirectory() || /^[._@\[]/.test(name) || excludedRoutes.has(name)) {
-        continue;
-      }
-      const isRouteGroup = name.startsWith("(") && name.endsWith(")");
-      scan(join(directory, name), isRouteGroup ? route : route + "/" + name);
-    }
-  }
-
-  scan(join(process.cwd(), "app"), "");
-  return [...routes].sort().map((route) => ({
+  return publicRoutes.map((route) => ({
     url: new URL(route, SEO_CONFIG.siteUrl).toString(),
   }));
 }
